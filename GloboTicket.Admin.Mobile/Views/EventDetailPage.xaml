@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GloboTicket.Admin.Mobile.ViewModels"
+             x:Class="GloboTicket.Admin.Mobile.Views.EventDetailPage"
+             Title="EventDetailPage">
+    <!--<ContentPage.BindingContext>
+        <vm:EventDetailViewModel />
+    </ContentPage.BindingContext>-->
+    <Grid>
+        <ScrollView>
+            <Grid>
+                <VerticalStackLayout Padding="10">
+                    <!-- Name -->
+                    <Label
+                        Text="{Binding Path=Name, Mode=OneWay}"
+                        Style="{StaticResource TitleLabelStyle}" />
+
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowLargerImage, Mode=OneWayToSource}" />
+                        <Label Text="Show Larger Image" />
+                    </HorizontalStackLayout>
+
+                    <Image IsVisible="{Binding ShowThumbnailImage, Mode=OneWay}"
+                           WidthRequest="100"
+                           Source="{Binding ImageUrl}"/>
+
+                    <Image IsVisible="{Binding ShowLargerImage, Mode=OneWay}"
+                           HorizontalOptions="Fill"
+                           Source="{Binding ImageUrl}"/>
+
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid
+                            ColumnDefinitions=".3*,.7*"
+                            ColumnSpacing="5"
+                            RowDefinitions="*,*,*,*,*,*"
+                            RowSpacing="10">
+
+                            <!-- Row 1 Artists -->
+                            <Label
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Text="Artists"/>
+                            <Label
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource ValueLabelStyle}"
+                                Text="{Binding Artists}"/>
+
+                            <!-- Row 2 Price -->
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Text="Price"/>
+                            <HorizontalStackLayout
+                                Grid.Row="1"
+                                Grid.Column="1">
+                                <Label
+                                    Style="{StaticResource ValueLabelStyle}"
+                                    Text="{Binding Price, Mode=OneWay, StringFormat='{0:C}'}"/>
+                                <Stepper
+                                    Minimum="25"
+                                    Maximum="100"
+                                    Increment="5"
+                                    Value="{Binding Price, Mode=TwoWay}" />
+                            </HorizontalStackLayout>
+
+                            <!-- Row 3 Status -->
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Text="Status" />
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Text="{Binding EventStatus}"
+                                Style="{StaticResource ValueLabelStyle}" />
+
+                            <!-- Row 4 Date -->
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Text="Date" />
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Text="{Binding Date, StringFormat='{0:C}'}"
+                                Style="{StaticResource ValueLabelStyle}" />
+
+                            <!-- Row 5 Description -->
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                Text="Description"
+                                VerticalOptions="Start"/>
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Text="{Binding Description, TargetNullValue='No description provided'}"
+                                Style="{StaticResource ValueLabelStyle}" />
+
+                            <!-- Row 6 Category -->
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                Text="Category" />
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Text="{Binding Category.Name, TargetNullValue='No category name', FallbackValue='No category provided'}"
+                                Style="{StaticResource ValueLabelStyle}" />
+                        </Grid>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentPage>
