@@ -1,32 +1,47 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public class EventDetailViewModel : ObservableObject
+    public partial class EventDetailViewModel : ObservableObject
     {
+        [ObservableProperty]
         private Guid id;
+
+        [ObservableProperty]
         private string name = default!;
+
+        [ObservableProperty]
         private double price;
+
+        [ObservableProperty]
         private string imageUrl = default!;
+
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(CancelEventCommand))]
         private EventStatusEnum eventStatus;
+
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(CancelEventCommand))]
         private DateTime date = DateTime.Now;
+
+        [ObservableProperty]
         private string description = default!;
+
+        [ObservableProperty]
         private List<string> artists = new();
+
+        [ObservableProperty]
         private CategoryViewModel category = new();
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowThumbnailImage))]
+        private bool showLargerImage;
+
+        public bool ShowThumbnailImage => !ShowLargerImage;
 
         public EventDetailViewModel()
         {
-            CancelEventCommand = new RelayCommand(CancelEvent, CanCancelEvent);
-
             Id = Guid.Parse("EE272F8B-6096-4CB6-8625-BB4BB2D89E8B");
             Name = "John Egberts Live";
             Price = 65;
@@ -42,87 +57,10 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             };
         }
 
-        public Guid Id
-        {
-            get => id;
-            set => SetProperty(ref id, value);
-        }
-
-        public string Name
-        {
-            get => name;
-            set => SetProperty(ref name, value);
-        }
-
-        public double Price
-        {
-            get => price;
-            set => SetProperty(ref price, value);
-        }
-
-        public string ImageUrl
-        {
-            get => imageUrl;
-            set => SetProperty(ref imageUrl, value);
-        }
-
-        public EventStatusEnum EventStatus
-        {
-            get => eventStatus;
-            set
-            {
-                if (SetProperty(ref eventStatus, value))
-                {
-                    CancelEventCommand.NotifyCanExecuteChanged();
-                }
-             }
-        }
-
-        public DateTime Date
-        {
-            get => date;
-            set => SetProperty(ref date, value);
-        }
-
-        public string Description
-        {
-            get => description;
-            set => SetProperty(ref description, value);
-        }
-
-        public List<string> Artists
-        {
-            get => artists;
-            set => SetProperty(ref artists, value);
-        }
-
-        public CategoryViewModel Category
-        {
-            get => category;
-            set => SetProperty(ref category, value);
-        }
-
-        private bool showLargerImage;
-
-        public bool ShowLargerImage
-        {
-            get { return showLargerImage; }
-            set
-            {
-                if (SetProperty(ref showLargerImage, value))
-                {
-                    OnPropertyChanged(nameof(ShowThumbnailImage));
-                }
-            }
-        }
-
-        public bool ShowThumbnailImage => !ShowLargerImage;
-
-        public IRelayCommand CancelEventCommand { get; }
-
-           private bool CanCancelEvent() =>
+        private bool CanCancelEvent() =>
             EventStatus != EventStatusEnum.Cancelled && Date.AddHours(-4) > DateTime.Now;
 
+        [RelayCommand(CanExecute = nameof(CanCancelEvent))]
         private void CancelEvent() => EventStatus = EventStatusEnum.Cancelled;
     }
 }
