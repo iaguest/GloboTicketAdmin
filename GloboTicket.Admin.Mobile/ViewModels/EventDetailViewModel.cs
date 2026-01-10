@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
@@ -22,6 +23,8 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         public EventDetailViewModel()
         {
+            CancelEventCommand = new Command(CancelEvent, CanCancelEvent);
+
             Id = Guid.Parse("EE272F8B-6096-4CB6-8625-BB4BB2D89E8B");
             Name = "John Egberts Live";
             Price = 65;
@@ -99,6 +102,7 @@ namespace GloboTicket.Admin.Mobile.ViewModels
                 {
                     eventStatus = value;
                     OnPropertyChanged();
+                    ((Command)CancelEventCommand).ChangeCanExecute();
                 }
             }
         }
@@ -112,6 +116,7 @@ namespace GloboTicket.Admin.Mobile.ViewModels
                 {
                     date = value;
                     OnPropertyChanged();
+                    ((Command)CancelEventCommand).ChangeCanExecute();
                 }
             }
         }
@@ -172,7 +177,14 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         public bool ShowThumbnailImage => !ShowLargerImage;
 
+        public ICommand CancelEventCommand { get; }
+
         public void OnPropertyChanged([CallerMemberName]string? propertyName = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private bool CanCancelEvent() =>
+            EventStatus != EventStatusEnum.Cancelled && Date.AddHours(-4) > DateTime.Now;
+
+        private void CancelEvent() => EventStatus = EventStatusEnum.Cancelled;
     }
 }
