@@ -1,42 +1,24 @@
-﻿using System.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public class CategoryViewModel : INotifyPropertyChanged
+    public class CategoryViewModel : ObservableObject
     {
         private Guid id;
         private string name = default!;
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         public Guid Id
         {
             get => id;
-            set
-            {
-                if (!value.Equals(id))
-                {
-                    id = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref id, value);
         }
 
         public string Name
         {
             get => name;
-            set
-            {
-                if (!value.Equals(name))
-                {
-                    name = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref name, value);
         }
-
-        public void OnPropertyChanged([CallerMemberName]string? propertyName = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

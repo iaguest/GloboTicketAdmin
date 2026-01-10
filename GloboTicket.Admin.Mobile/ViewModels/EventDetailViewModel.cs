@@ -1,4 +1,6 @@
-﻿using System;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -9,7 +11,7 @@ using System.Windows.Input;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public class EventDetailViewModel : INotifyPropertyChanged
+    public class EventDetailViewModel : ObservableObject
     {
         private Guid id;
         private string name = default!;
@@ -23,7 +25,7 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         public EventDetailViewModel()
         {
-            CancelEventCommand = new Command(CancelEvent, CanCancelEvent);
+            CancelEventCommand = new RelayCommand(CancelEvent, CanCancelEvent);
 
             Id = Guid.Parse("EE272F8B-6096-4CB6-8625-BB4BB2D89E8B");
             Name = "John Egberts Live";
@@ -40,123 +42,64 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             };
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         public Guid Id
         {
             get => id;
-            set
-            {
-                if (!value.Equals(id))
-                {
-                    id = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref id, value);
         }
 
         public string Name
         {
             get => name;
-            set
-            {
-                if (!value.Equals(name))
-                {
-                    name = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref name, value);
         }
 
         public double Price
         {
             get => price;
-            set
-            {
-                if (!value.Equals(price))
-                {
-                    price = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref price, value);
         }
 
         public string ImageUrl
         {
             get => imageUrl;
-            set
-            {
-                if (!value.Equals(imageUrl))
-                {
-                    imageUrl = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref imageUrl, value);
         }
 
         public EventStatusEnum EventStatus
         {
-            get => eventStatus; set
+            get => eventStatus;
+            set
             {
-                if (!value.Equals(eventStatus))
+                if (SetProperty(ref eventStatus, value))
                 {
-                    eventStatus = value;
-                    OnPropertyChanged();
-                    ((Command)CancelEventCommand).ChangeCanExecute();
+                    CancelEventCommand.NotifyCanExecuteChanged();
                 }
-            }
+             }
         }
 
         public DateTime Date
         {
             get => date;
-            set
-            {
-                if (!value.Equals(date))
-                {
-                    date = value;
-                    OnPropertyChanged();
-                    ((Command)CancelEventCommand).ChangeCanExecute();
-                }
-            }
+            set => SetProperty(ref date, value);
         }
 
         public string Description
         {
             get => description;
-            set
-            {
-                if (!value.Equals(description))
-                {
-                    description = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref description, value);
         }
 
         public List<string> Artists
         {
             get => artists;
-            set
-            {
-                if (!value.Equals(artists))
-                {
-                    artists = value;
-                    OnPropertyChanged();
-                }
-            }
+            set => SetProperty(ref artists, value);
         }
 
         public CategoryViewModel Category
         {
-            get => category; set
-            {
-                if (!value.Equals(category))
-                {
-                    category = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => category;
+            set => SetProperty(ref category, value);
         }
 
         private bool showLargerImage;
@@ -166,10 +109,8 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             get { return showLargerImage; }
             set
             {
-                if (value != showLargerImage)
+                if (SetProperty(ref showLargerImage, value))
                 {
-                    showLargerImage = value;
-                    OnPropertyChanged();
                     OnPropertyChanged(nameof(ShowThumbnailImage));
                 }
             }
@@ -177,12 +118,9 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         public bool ShowThumbnailImage => !ShowLargerImage;
 
-        public ICommand CancelEventCommand { get; }
+        public IRelayCommand CancelEventCommand { get; }
 
-        public void OnPropertyChanged([CallerMemberName]string? propertyName = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-        private bool CanCancelEvent() =>
+           private bool CanCancelEvent() =>
             EventStatus != EventStatusEnum.Cancelled && Date.AddHours(-4) > DateTime.Now;
 
         private void CancelEvent() => EventStatus = EventStatusEnum.Cancelled;
