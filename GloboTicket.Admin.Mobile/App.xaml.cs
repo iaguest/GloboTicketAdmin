@@ -8,7 +8,7 @@ namespace GloboTicket.Admin.Mobile
         {
             InitializeComponent();
 
-            MainPage = new EventDetailPage();
+            MainPage = new EventOverviewPage();
         }
 
         //protected override Window CreateWindow(IActivationState? activationState)
