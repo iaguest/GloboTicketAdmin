@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using GloboTicket.Admin.Mobile.Models;
 using GloboTicket.Admin.Mobile.Services;
+using GloboTicket.Admin.Mobile.ViewModels.Base;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -13,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public partial class EventListOverviewViewModel : ObservableObject
+    public partial class EventListOverviewViewModel : ViewModelBase
     {
         [ObservableProperty]
         private ObservableCollection<EventListItemViewModel> events = new();
@@ -22,12 +24,22 @@ namespace GloboTicket.Admin.Mobile.ViewModels
         private EventListItemViewModel? selectedEvent;
 
         private IEventService _eventService;
+        private INavigationService _navigationService;
 
-        public EventListOverviewViewModel(IEventService eventService)
+        public EventListOverviewViewModel(
+            IEventService eventService,
+            INavigationService navigationService)
         {
             _eventService = eventService;
+            _navigationService = navigationService;
+        }
 
-            GetEvents();
+        public override async Task LoadAsync()
+        {
+            if (events.Count == 0)
+            {
+                await Loading(GetEvents);
+            }
         }
 
         private async Task GetEvents()
@@ -60,6 +72,16 @@ namespace GloboTicket.Admin.Mobile.ViewModels
                 (EventStatusEnum)@event.Status,
                 @event.ImageUrl,
                 category);
+        }
+
+        [RelayCommand]
+        private async Task NavigateToSelectedDetail()
+        {
+            if (SelectedEvent is not null)
+            {
+                await _navigationService.GoToEventDetail(SelectedEvent.Id);
+                SelectedEvent = null;
+            }
         }
     }
 }

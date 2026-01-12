@@ -1,4 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using GloboTicket.Admin.Mobile.Messages;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public partial class EventListItemViewModel : ObservableObject
+    public partial class EventListItemViewModel : ObservableObject, IRecipient<StatusChangedMessage>
     {
         [ObservableProperty]
         private Guid _id;
@@ -25,7 +27,7 @@ namespace GloboTicket.Admin.Mobile.ViewModels
         private DateTime _date;
 
         [ObservableProperty]
-        private EventStatusEnum _eventStatus;
+        private EventStatusEnum _status;
 
         [ObservableProperty]
         private List<string> _artists;
@@ -49,8 +51,18 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             Price = price;
             Date = date;
             Artists = artists;
-            EventStatus = status;
+            Status = status;
             Category = category;
+
+            WeakReferenceMessenger.Default.Register(this);
+        }
+
+        public void Receive(StatusChangedMessage message)
+        {
+            if (message.EventId == Id)
+            {
+                Status = message.Status;
+            }
         }
     }
 }

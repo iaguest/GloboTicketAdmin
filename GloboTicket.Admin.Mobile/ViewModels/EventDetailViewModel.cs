@@ -1,13 +1,16 @@
 ﻿using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using GloboTicket.Admin.Mobile.Messages;
 using GloboTicket.Admin.Mobile.Models;
 using GloboTicket.Admin.Mobile.Services;
+using GloboTicket.Admin.Mobile.ViewModels.Base;
 using System.Collections.ObjectModel;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public partial class EventDetailViewModel : ObservableObject
+    public partial class EventDetailViewModel : ViewModelBase, IQueryAttributable
     {
         private IEventService _eventService;
 
@@ -49,17 +52,31 @@ namespace GloboTicket.Admin.Mobile.ViewModels
     public EventDetailViewModel(IEventService eventService)
     {
         _eventService = eventService;
-
-        Id = Guid.Parse("{EE272F8B-6096-4CB6-8625-BB4BB2D89E8B}");
-        GetEvent(Id);
     }
 
-    private async void GetEvent(Guid id)
+    public override async Task LoadAsync()
     {
+        await Loading(
+            async () =>
+            {
+                if (Id != Guid.Empty)
+                {
+                    await GetEvent(Id);
+                }
+            });
+    }
+
+    private async Task GetEvent(Guid id)
+    {
+        //await Task.Delay(5000); // Simulate loading delay
         var @event = await _eventService.GetEvent(id);
 
-        MapEventData(@event);
+        if ( @event != null)
+        {
+            MapEventData(@event);
+        }
     }
+
 
     private void MapEventData(EventModel @event)
     {
@@ -87,7 +104,17 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             if (await _eventService.UpdateStatus(Id, EventStatusModel.Cancelled))
             {
                 EventStatus = EventStatusEnum.Cancelled;
-            };
+                WeakReferenceMessenger.Default.Send(new StatusChangedMessage(Id, EventStatus));
+            }
+        }
+
+        public async void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            var eventId = query["EventId"].ToString();
+            if (Guid.TryParse(eventId, out var selectedId))
+            {
+                Id = selectedId;
+            }
         }
     }
 }

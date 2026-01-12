@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="GloboTicket.Admin.Mobile.Views.EventOverviewPage"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:converters="clr-namespace:GloboTicket.Admin.Mobile.Converters"
-             Title="EventOverviewPage">
-    <ContentPage.Resources>
+<views:ContentPageBase xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                       x:Class="GloboTicket.Admin.Mobile.Views.EventOverviewPage"
+                       xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                       xmlns:converters="clr-namespace:GloboTicket.Admin.Mobile.Converters"
+                       xmlns:views="clr-namespace:GloboTicket.Admin.Mobile.Views"
+                       Title="EventOverviewPage">
+    <views:ContentPageBase.Resources>
         <converters:StatusEnumToTextConverter x:Key="StatusEnumToTextConverter" />
         <toolkit:ListToStringConverter x:Key="ListToStringConverter" Separator=", " />
         <!-- Changing style of selected item-->
@@ -23,12 +24,13 @@
                 </VisualStateGroupList>
             </Setter>
         </Style>
-    </ContentPage.Resources>
+    </views:ContentPageBase.Resources>
 
     <Grid>
         <CollectionView ItemsSource="{Binding Events}"
                         SelectedItem="{Binding SelectedEvent}"
-                        SelectionMode="Single">
+                        SelectionMode="Single"
+                        SelectionChangedCommand="{Binding NavigateToSelectedDetailCommand}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Grid Padding="10" ColumnDefinitions="Auto,*" RowDefinitions="Auto">
@@ -61,5 +63,9 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+        <Grid BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}"
+              IsVisible="{Binding IsLoading}">
+            <ActivityIndicator IsRunning="{Binding IsLoading}"/>
+        </Grid>
     </Grid>
-</ContentPage>
+</views:ContentPageBase>
