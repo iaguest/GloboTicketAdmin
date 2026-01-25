@@ -9,5 +9,15 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         [ObservableProperty]
         private string name = default!;
+
+        public bool Equals(CategoryViewModel? other)
+        {
+            if (other is null)
+            {
+                return false;
+            }
+
+            return Id.Equals(other.Id);
+        }
     }
 }

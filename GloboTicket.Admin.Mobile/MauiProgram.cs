@@ -19,6 +19,7 @@ namespace GloboTicket.Admin.Mobile
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                    fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIconsRegular");
                 })
                 .RegisterRepositories()
                 .RegisterServices()
@@ -34,8 +35,6 @@ namespace GloboTicket.Admin.Mobile
 
         private static MauiAppBuilder RegisterRepositories(this MauiAppBuilder builder)
         {
-            builder.Services.AddTransient<IEventRepository, EventRepository>();
-
             var baseUrl = DeviceInfo.Platform == DevicePlatform.Android
                 ? "http://10.0.2.2:5191"
                 : "https://localhost:7185";
@@ -45,6 +44,8 @@ namespace GloboTicket.Admin.Mobile
                     client.BaseAddress = new Uri(baseUrl);
                     client.DefaultRequestHeaders.Add("Accept", "application/json");
                 });
+            builder.Services.AddTransient<IEventRepository, EventRepository>();
+            builder.Services.AddTransient<ICategoryRepository, CategoryRepository>();
 
             return builder;
         }
@@ -53,22 +54,25 @@ namespace GloboTicket.Admin.Mobile
         {
             builder.Services.AddTransient<IEventService, EventService>();
             builder.Services.AddSingleton<INavigationService, NavigationService>();
+            builder.Services.AddSingleton<ICategoryService, CategoryService>();
+            builder.Services.AddSingleton<IDialogService, DialogService>();
             return builder;
         }
 
         private static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
         {
             builder.Services.AddSingleton<EventListOverviewViewModel>();
-
             builder.Services.AddTransient<EventDetailViewModel>();
+            builder.Services.AddTransient<EventAddEditViewModel>();
+
             return builder;
         }
 
         private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
         {
             builder.Services.AddSingleton<EventOverviewPage>();
-
             builder.Services.AddTransient<EventDetailPage>();
+            builder.Services.AddTransient<EventAddEditPage>();
             return builder;
         }
     }

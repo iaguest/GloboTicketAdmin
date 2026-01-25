@@ -18,10 +18,22 @@
         <ScrollView>
             <Grid>
                 <VerticalStackLayout Padding="10">
-                    <!-- Name -->
-                    <Label
-                        Text="{Binding Path=Name, Mode=OneWay}"
-                        Style="{StaticResource TitleLabelStyle}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <!-- Name -->
+                        <Label
+                            Text="{Binding Path=Name, Mode=OneWay}"
+                            Style="{StaticResource TitleLabelStyle}" />
+                        <Button
+                            Grid.Column="1"
+                            Margin="5"
+                            Command="{Binding NavigateToEditEventCommand}"
+                            FontFamily="MaterialIconsRegular"
+                            FontSize="20"
+                            HorizontalOptions="End"
+                            Text="&#xe3c9;"
+                            WidthRequest="50" />
+                    </Grid>
 
                     <HorizontalStackLayout>
                         <CheckBox IsChecked="{Binding ShowLargerImage, Mode=OneWayToSource}" />
@@ -123,6 +135,12 @@
                             Margin="0,10,0,0"
                             Text="Cancel event"
                             Command="{Binding CancelEventCommand}"
+                            IsVisible="{Binding IsEnabled, Source={RelativeSource Self}}"/>
+                        <Button
+                            Margin="0,10,0,0"
+                            Text="Delete event"
+                            Command="{Binding DeleteEventCommand}"
+                            BackgroundColor="{StaticResource Error}"
                             IsVisible="{Binding IsEnabled, Source={RelativeSource Self}}"/>
                     </VerticalStackLayout>
                 </VerticalStackLayout>

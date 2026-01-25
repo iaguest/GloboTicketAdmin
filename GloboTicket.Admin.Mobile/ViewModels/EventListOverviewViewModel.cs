@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using GloboTicket.Admin.Mobile.Messages;
 using GloboTicket.Admin.Mobile.Models;
 using GloboTicket.Admin.Mobile.Services;
 using GloboTicket.Admin.Mobile.ViewModels.Base;
@@ -15,7 +17,8 @@ using System.Threading.Tasks;
 
 namespace GloboTicket.Admin.Mobile.ViewModels
 {
-    public partial class EventListOverviewViewModel : ViewModelBase
+    public partial class EventListOverviewViewModel : ViewModelBase,
+        IRecipient<EventAddedOrChangedMessage>, IRecipient<EventDeletedMessage>
     {
         [ObservableProperty]
         private ObservableCollection<EventListItemViewModel> events = new();
@@ -32,6 +35,9 @@ namespace GloboTicket.Admin.Mobile.ViewModels
         {
             _eventService = eventService;
             _navigationService = navigationService;
+
+            WeakReferenceMessenger.Default.Register<EventAddedOrChangedMessage>(this);
+            WeakReferenceMessenger.Default.Register<EventDeletedMessage>(this);
         }
 
         public override async Task LoadAsync()
@@ -81,6 +87,27 @@ namespace GloboTicket.Admin.Mobile.ViewModels
             {
                 await _navigationService.GoToEventDetail(SelectedEvent.Id);
                 SelectedEvent = null;
+            }
+        }
+
+        [RelayCommand]
+        private async Task NavigateToAddEvent()
+        {
+            await _navigationService.GoToAddEvent();
+        }
+
+        public async void Receive(EventAddedOrChangedMessage message)
+        {
+            Events.Clear();
+            await GetEvents();
+        }
+
+        public void Receive(EventDeletedMessage message)
+        {
+            var deletedEvent = Events.FirstOrDefault(e => e.Id == message.EventId);
+            if (deletedEvent is not null)
+            {
+                Events.Remove(deletedEvent);
             }
         }
     }

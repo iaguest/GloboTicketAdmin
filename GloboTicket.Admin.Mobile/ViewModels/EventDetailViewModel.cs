@@ -13,7 +13,8 @@ namespace GloboTicket.Admin.Mobile.ViewModels
     public partial class EventDetailViewModel : ViewModelBase, IQueryAttributable
     {
         private IEventService _eventService;
-
+        private INavigationService _navigationService;
+        private IDialogService _dialogService;
         [ObservableProperty]
         private Guid id;
 
@@ -49,51 +50,76 @@ namespace GloboTicket.Admin.Mobile.ViewModels
 
         public bool ShowThumbnailImage => !ShowLargerImage;
 
-    public EventDetailViewModel(IEventService eventService)
-    {
-        _eventService = eventService;
-    }
-
-    public override async Task LoadAsync()
-    {
-        await Loading(
-            async () =>
-            {
-                if (Id != Guid.Empty)
-                {
-                    await GetEvent(Id);
-                }
-            });
-    }
-
-    private async Task GetEvent(Guid id)
-    {
-        //await Task.Delay(5000); // Simulate loading delay
-        var @event = await _eventService.GetEvent(id);
-
-        if ( @event != null)
+        public EventDetailViewModel(
+            IEventService eventService,
+            INavigationService navigationService,
+            IDialogService dialogService)
         {
-            MapEventData(@event);
+            _eventService = eventService;
+            _navigationService = navigationService;
+            _dialogService = dialogService;
         }
-    }
 
-
-    private void MapEventData(EventModel @event)
-    {
-        Id = @event.Id;
-        Name = @event.Name;
-        Price = @event.Price;
-        ImageUrl = @event.ImageUrl;
-        EventStatus = (EventStatusEnum)@event.Status;
-        Date = @event.Date;
-        Artists = @event.Artists.ToObservableCollection();
-        Description = @event.Description;
-        Category = new CategoryViewModel
+        public override async Task LoadAsync()
         {
-            Id = @event.Category.Id,
-            Name = @event.Category.Name
-        };
-    }
+            await Loading(
+                async () =>
+                {
+                    if (Id != Guid.Empty)
+                    {
+                        await GetEvent(Id);
+                    }
+                });
+        }
+
+        private async Task GetEvent(Guid id)
+        {
+            //await Task.Delay(5000); // Simulate loading delay
+            var @event = await _eventService.GetEvent(id);
+
+            if ( @event != null)
+            {
+                MapEventData(@event);
+            }
+        }
+
+        private void MapEventData(EventModel @event)
+        {
+            Id = @event.Id;
+            Name = @event.Name;
+            Price = @event.Price;
+            ImageUrl = @event.ImageUrl;
+            EventStatus = (EventStatusEnum)@event.Status;
+            Date = @event.Date;
+            Artists = @event.Artists.ToObservableCollection();
+            Description = @event.Description;
+            Category = new CategoryViewModel
+            {
+                Id = @event.Category.Id,
+                Name = @event.Category.Name
+            };
+        }
+
+        private EventModel MapToEventModel(
+            EventDetailViewModel eventDetailViewModel)
+        {
+            return new EventModel
+            {
+                Id = eventDetailViewModel.Id,
+                Name = eventDetailViewModel.Name ?? string.Empty,
+                Price = eventDetailViewModel.Price,
+                ImageUrl = eventDetailViewModel.ImageUrl,
+                Status = (EventStatusModel)eventDetailViewModel.EventStatus,
+                Date = eventDetailViewModel.Date,
+                Description = eventDetailViewModel.Description ?? string.Empty,
+                Category = new CategoryModel
+                {
+                    Id = eventDetailViewModel.Category!.Id,
+                    Name = eventDetailViewModel.Category.Name
+                },
+                Artists = eventDetailViewModel.Artists.ToList()
+            };
+        }
 
         private bool CanCancelEvent() =>
             EventStatus != EventStatusEnum.Cancelled && Date.AddHours(-4) > DateTime.Now;
@@ -106,6 +132,27 @@ namespace GloboTicket.Admin.Mobile.ViewModels
                 EventStatus = EventStatusEnum.Cancelled;
                 WeakReferenceMessenger.Default.Send(new StatusChangedMessage(Id, EventStatus));
             }
+        }
+
+        [RelayCommand]
+        private async Task NavigateToEditEvent()
+        {
+            var detailModel = MapToEventModel(this);
+            await _navigationService.GoToEditEvent(detailModel);
+        }
+
+        [RelayCommand]
+        private async Task DeleteEvent()
+        {
+            if (await _dialogService.Ask("Confirm Delete", "Are you sure you want to delete this event?"))
+            {
+                if (await _eventService.DeleteEvent(Id))
+                {
+                    WeakReferenceMessenger.Default.Send(new EventDeletedMessage(Id));
+                    await _navigationService.GoToOverview();
+                }
+            }
+                
         }
 
         public async void ApplyQueryAttributes(IDictionary<string, object> query)

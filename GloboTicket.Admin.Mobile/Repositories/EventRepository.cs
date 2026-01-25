@@ -75,5 +75,69 @@ namespace GloboTicket.Admin.Mobile.Repositories
 
             return false;
         }
+
+        public async Task<bool> CreateEvent(EventModel model)
+        {
+            using HttpClient client = _httpClientFactory.CreateClient("GloboTicketAdminApiClient");
+
+            try
+            {
+                var json = JsonSerializer.Serialize(model);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PostAsync($"events", content);
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+
+            return false;
+        }
+
+        public async Task<bool> EditEvent(EventModel model)
+        {
+            using HttpClient client = _httpClientFactory.CreateClient("GloboTicketAdminApiClient");
+
+            try
+            {
+                var json = JsonSerializer.Serialize(model);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PutAsync($"events/{model.Id}", content);
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+
+            return false;
+        }
+
+        public async Task<bool> DeleteEvent(Guid id)
+        {
+            using HttpClient client = _httpClientFactory.CreateClient("GloboTicketAdminApiClient");
+
+            try
+            {
+                var response = await client.DeleteAsync($"events/{id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+
+            return false;
+        }
     }
 }

@@ -20,5 +20,14 @@ namespace GloboTicket.Admin.Mobile.Services
 
         public Task<bool> UpdateStatus(Guid id, EventStatusModel status) =>
             _eventRepository.UpdateStatus(id, status);
+
+        public Task<bool> CreateEvent(EventModel model) =>
+            _eventRepository.CreateEvent(model);
+
+        public Task<bool> EditEvent(EventModel model) =>
+            _eventRepository.EditEvent(model);
+
+        public Task<bool> DeleteEvent(Guid id) =>
+            _eventRepository.DeleteEvent(id);
     }
 }

@@ -8,6 +8,10 @@
     Shell.FlyoutBehavior="Disabled"
     Title="GloboTicket.Admin.Mobile">
 
+    <Shell.TitleView>
+        <views:LogoView />
+    </Shell.TitleView>
+    
     <ShellContent
         Title="Home"
         ContentTemplate="{DataTemplate views:EventOverviewPage}"

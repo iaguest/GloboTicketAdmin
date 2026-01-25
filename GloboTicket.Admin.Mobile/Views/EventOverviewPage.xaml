@@ -27,42 +27,50 @@
     </views:ContentPageBase.Resources>
 
     <Grid>
-        <CollectionView ItemsSource="{Binding Events}"
+        <StackLayout>
+            <Button Text="Add Event"
+                    Command="{Binding NavigateToAddEventCommand}"
+                    HorizontalOptions="Fill"
+                    Margin="10"/>
+            <CollectionView ItemsSource="{Binding Events}"
                         SelectedItem="{Binding SelectedEvent}"
                         SelectionMode="Single"
+                        VerticalOptions="FillAndExpand"
                         SelectionChangedCommand="{Binding NavigateToSelectedDetailCommand}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid Padding="10" ColumnDefinitions="Auto,*" RowDefinitions="Auto">
-                        <Image
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="10" ColumnDefinitions="Auto,*" RowDefinitions="Auto">
+                            <Image
                             Aspect="AspectFill"
                             Source="{Binding ImageUrl, TargetNullValue=fallback.jpg}"
                             WidthRequest="100"
                             HeightRequest="100"
                             HorizontalOptions="Start"
                             VerticalOptions="Center" />
-                        <VerticalStackLayout
+                            <VerticalStackLayout
                             Grid.Column="1"
                             Padding="10"
                             HorizontalOptions="Start"
                             VerticalOptions="Center">
-                            <Label
+                                <Label
                                 Style="{StaticResource ValueLabelStyle}"
                                 Margin="0"
                                 Text="{Binding Name}" />
-                            <Label Text="{Binding Artists, Converter={StaticResource ListToStringConverter}}" />
-                            <Label Text="{Binding Price, StringFormat='{0:C}'}" />
-                            <Label Text="{Binding Date, StringFormat='{0:d}'}" />
-                            <Label Text="{Binding Category.Name}" />
-                            <Label
+                                <Label Text="{Binding Artists, Converter={StaticResource ListToStringConverter}}" />
+                                <Label Text="{Binding Price, StringFormat='{0:C}'}" />
+                                <Label Text="{Binding Date, StringFormat='{0:d}'}" />
+                                <Label Text="{Binding Category.Name}" />
+                                <Label
                                 FontAttributes="Italic"
                                 Text="{Binding Status, Converter={StaticResource StatusEnumToTextConverter}}"
                                 TextColor="{StaticResource Primary}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </StackLayout>
+
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}"
               IsVisible="{Binding IsLoading}">
             <ActivityIndicator IsRunning="{Binding IsLoading}"/>
