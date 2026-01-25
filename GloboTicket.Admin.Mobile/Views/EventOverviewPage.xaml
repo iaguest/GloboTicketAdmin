@@ -27,16 +27,17 @@
     </views:ContentPageBase.Resources>
 
     <Grid>
-        <StackLayout>
-            <Button Text="Add Event"
+        <Grid RowDefinitions="Auto,*">
+            <Button Grid.Row="0"
+                    Text="Add Event"
                     Command="{Binding NavigateToAddEventCommand}"
                     HorizontalOptions="Fill"
                     Margin="10"/>
-            <CollectionView ItemsSource="{Binding Events}"
-                        SelectedItem="{Binding SelectedEvent}"
-                        SelectionMode="Single"
-                        VerticalOptions="FillAndExpand"
-                        SelectionChangedCommand="{Binding NavigateToSelectedDetailCommand}">
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Events}"
+                            SelectedItem="{Binding SelectedEvent}"
+                            SelectionMode="Single"
+                            SelectionChangedCommand="{Binding NavigateToSelectedDetailCommand}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Grid Padding="10" ColumnDefinitions="Auto,*" RowDefinitions="Auto">
@@ -69,10 +70,11 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
-        </StackLayout>
+        </Grid>
 
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}"
-              IsVisible="{Binding IsLoading}">
+              IsVisible="{Binding IsLoading}"
+              RowSpan="2">
             <ActivityIndicator IsRunning="{Binding IsLoading}"/>
         </Grid>
     </Grid>
