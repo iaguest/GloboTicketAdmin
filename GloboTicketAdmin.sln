@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GloboTicket.Admin.Mobile", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GloboTicket.Admin.API", "..\pluralsight-maui\building-dot-net-maui-applications-mvvm\materials\M6\GloboTicket.Admin.API\GloboTicket.Admin.API.csproj", "{0FEF8E05-11E8-E8C2-C4CF-F55EFC74F9B3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GloboTicket.Admin.Mobile.Tests", "GloboTicket.Admin.Mobile.Tests\GloboTicket.Admin.Mobile.Tests.csproj", "{E57A00EA-4B29-4E6E-8F08-8307BA60F54D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -22,6 +24,10 @@ Global
 		{0FEF8E05-11E8-E8C2-C4CF-F55EFC74F9B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0FEF8E05-11E8-E8C2-C4CF-F55EFC74F9B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0FEF8E05-11E8-E8C2-C4CF-F55EFC74F9B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E57A00EA-4B29-4E6E-8F08-8307BA60F54D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E57A00EA-4B29-4E6E-8F08-8307BA60F54D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E57A00EA-4B29-4E6E-8F08-8307BA60F54D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E57A00EA-4B29-4E6E-8F08-8307BA60F54D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
